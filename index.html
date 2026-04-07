@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=1.0">
+    <title>Command Center | Next Train</title>
+
+    <!-- Tailwind CSS via CDN for standalone Admin -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #4b5563; border-radius: 10px; }
+        
+        .toggle-checkbox:checked { right: 0; border-color: #3b82f6; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #3b82f6; }
+        .toggle-checkbox { right: 20px; transition: all 0.3s; }
+        
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            background-color: #111827; /* Gray-900 */
+            color: #f3f4f6; 
+        }
+
+        /* Toast Styles embedded for reliability */
+        #toast { 
+            position: fixed; 
+            bottom: 24px; 
+            left: 50%; 
+            transform: translateX(-50%) translateY(150%); 
+            opacity: 0; 
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; 
+            pointer-events: none; 
+            z-index: 9999;
+            width: max-content;
+            max-width: 90vw;
+        }
+        #toast.show { 
+            transform: translateX(-50%) translateY(0); 
+            opacity: 1; 
+            pointer-events: auto; 
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8">
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast"></div>
+
+    <!-- STATE 1: SECURE LOGIN GATEWAY (Visible by default) -->
+    <div id="login-modal" class="w-full max-w-md p-8 bg-gray-800 rounded-2xl shadow-2xl border border-gray-700 transition-all duration-500">
+        <div class="flex justify-center mb-6">
+            <div class="bg-blue-900/30 p-4 rounded-full text-blue-400 ring-4 ring-gray-800 shadow-inner">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path></svg>
+            </div>
+        </div>
+        <h1 class="text-2xl font-black text-white mb-2 text-center tracking-tight">Command Center</h1>
+        <p class="text-sm text-gray-400 text-center mb-8">Next Train Operations Gateway</p>
+        
+        <div class="space-y-5">
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5 tracking-wider">Email</label>
+                <input type="email" id="admin-email" class="w-full p-3.5 rounded-xl bg-gray-900 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all shadow-inner" placeholder="admin@nexttrain.co.za">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5 tracking-wider">Password</label>
+                <div class="relative">
+                    <input type="password" id="admin-password" class="w-full p-3.5 rounded-xl bg-gray-900 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all pr-12 shadow-inner" placeholder="••••••••">
+                    <button type="button" id="toggle-password-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-blue-500 transition-colors focus:outline-none h-full w-12 justify-center">
+                        <svg id="eye-open-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        <svg id="eye-closed-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.978 9.978 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8">
+            <button id="admin-login-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-black tracking-wide shadow-lg transition-colors focus:outline-none flex items-center justify-center">
+                <span>AUTHENTICATE</span>
+                <svg id="admin-login-spinner" class="w-5 h-5 ml-3 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- STATE 2: THE DASHBOARD (Acts as the old dev-modal) -->
+    <div id="dev-modal" class="hidden w-full max-w-3xl flex flex-col space-y-6 transition-all duration-500 my-auto">
+        
+        <!-- Header -->
+        <div class="flex justify-between items-center bg-gray-800 p-6 rounded-2xl border border-gray-700 shadow-lg">
+            <div class="flex items-center">
+                <span class="text-3xl mr-4">🛡️</span>
+                <div>
+                    <h1 class="text-2xl font-black text-white tracking-tight leading-none">Operations Control</h1>
+                    <p class="text-gray-400 text-xs mt-1 font-mono">Live Production Environment</p>
+                </div>
+            </div>
+            <!-- Sign out button gets injected here by admin.js -->
+            <div id="admin-signout-container" class="flex-shrink-0"></div>
+        </div>
+
+        <!-- TELEMETRY PANEL -->
+        <div id="telemetry-panel" class="bg-gray-800 rounded-2xl shadow-lg border border-gray-700 p-6 relative overflow-hidden transition-all duration-300">
+            <button id="telemetry-header-btn" class="w-full text-left text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center justify-between focus:outline-none mb-4">
+                <span class="flex items-center">
+                    <span class="mr-3 text-lg">📊</span> Live Telemetry
+                    <span id="telemetry-last-sync" class="hidden ml-3 text-[10px] font-mono text-blue-400 lowercase tracking-normal bg-blue-900/30 px-2 py-0.5 rounded border border-blue-800">synced: --:--:--</span>
+                </span>
+                <svg id="telemetry-chevron" class="w-5 h-5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            
+            <div id="telemetry-body" class="space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="bg-green-900/20 p-4 rounded-xl border border-green-800 flex flex-col items-center justify-center shadow-inner">
+                        <span class="text-[10px] text-green-400 font-bold uppercase tracking-wider mb-2">Last 5 Mins</span>
+                        <span id="stat-5m" class="text-3xl font-black text-green-300 animate-pulse">--</span>
+                    </div>
+                    <div class="bg-blue-900/20 p-4 rounded-xl border border-blue-800 flex flex-col items-center justify-center shadow-inner">
+                        <span class="text-[10px] text-blue-400 font-bold uppercase tracking-wider mb-2">Last 30 Mins</span>
+                        <span id="stat-30m" class="text-3xl font-black text-blue-300 animate-pulse">--</span>
+                    </div>
+                    <div class="bg-indigo-900/20 p-4 rounded-xl border border-indigo-800 flex flex-col items-center justify-center shadow-inner">
+                        <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider mb-2">Today</span>
+                        <span id="stat-today" class="text-3xl font-black text-indigo-300 animate-pulse">--</span>
+                    </div>
+                    <div class="bg-purple-900/20 p-4 rounded-xl border border-purple-800 flex flex-col items-center justify-center shadow-inner">
+                        <span class="text-[10px] text-purple-400 font-bold uppercase tracking-wider mb-2">All-Time</span>
+                        <span id="stat-alltime" class="text-3xl font-black text-purple-300 animate-pulse">--</span>
+                    </div>
+                </div>
+                <div class="bg-red-900/20 p-4 rounded-xl border border-red-800 flex items-center justify-between shadow-inner">
+                    <span class="text-[11px] text-red-400 font-bold uppercase tracking-wider flex items-center"><span class="mr-2 text-lg">🚨</span> System Errors (Today)</span>
+                    <span id="stat-errors" class="text-2xl font-black text-red-300 animate-pulse">--</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULES CONTAINER (Alerts, Exclusions, Maintenance, Killswitch) -->
+        <div id="admin-modules-container" class="space-y-6">
+            <!-- admin.js dynamically mounts panels here -->
+            <div id="alert-panel" data-admin-loaded="false"></div>
+        </div>
+
+    </div>
+
+    <!-- FIREBASE SDK & AUTHENTICATION BOOTSTRAP -->
+    <script type="module">
+        (async () => {
+            try {
+                const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+                const { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, getIdToken } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+
+                // Your specific Firebase configuration
+                const firebaseConfig = {
+                    apiKey: "AIzaSyAU303BRMrH3A5n5zbJH4MVwWdkfznqxMY",
+                    authDomain: "metrorail-next-train.firebaseapp.com",
+                    databaseURL: "https://metrorail-next-train-default-rtdb.firebaseio.com/",
+                    projectId: "metrorail-next-train",
+                    storageBucket: "metrorail-next-train.firebasestorage.app",
+                    messagingSenderId: "449872137774",
+                    appId: "1:449872137774:web:4a23055a6f6a9bfd14d9bf"
+                };
+
+                const app = initializeApp(firebaseConfig);
+                window.firebaseAuth = getAuth(app);
+                window.firebaseSignIn = signInWithEmailAndPassword;
+                window.firebaseSignOut = signOut;
+                window.firebaseOnAuthStateChanged = onAuthStateChanged;
+                window.firebaseGetIdToken = getIdToken;
+
+            } catch (e) {
+                console.error("Firebase Initialization Failed:", e);
+                alert("Failed to connect to backend services. Check network.");
+            } finally {
+                window.dispatchEvent(new Event('firebase-auth-ready'));
+            }
+        })();
+    </script>
+    
+    <!-- UI STATE TOGGLES & HELPERS -->
+    <script>
+        // Lightweight Toast UI handler (since we dropped utils.js)
+        window.showToast = function(message, type = 'info', duration = 3000) {
+            const toastEl = document.getElementById('toast');
+            if (!toastEl) return;
+
+            let bgClass = "bg-gray-800 border-gray-700 text-white";
+            if (type === 'success') bgClass = "bg-green-900 border-green-700 text-white";
+            if (type === 'error') bgClass = "bg-red-900 border-red-700 text-white";
+            if (type === 'warning') bgClass = "bg-yellow-900 border-yellow-700 text-white";
+
+            toastEl.className = `px-6 py-3 rounded-full shadow-2xl border flex items-center justify-center text-sm font-bold tracking-wide ${bgClass}`;
+            toastEl.textContent = message;
+            
+            toastEl.classList.add('show');
+            setTimeout(() => { toastEl.classList.remove('show'); }, duration);
+        };
+
+        // Smooth transition shims for admin.js compatibility
+        window.openSmoothModal = function(id) { /* No-op, we manage state manually in admin */ };
+        window.closeSmoothModal = function(id) { 
+            if (id === 'dev-modal') {
+                // If sign out happens, revert UI to login
+                document.getElementById('dev-modal').classList.add('hidden');
+                document.getElementById('login-modal').classList.remove('hidden');
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Password Eye Toggle
+            const togglePassBtn = document.getElementById('toggle-password-btn');
+            const passInput = document.getElementById('admin-password');
+            const eyeOpen = document.getElementById('eye-open-icon');
+            const eyeClosed = document.getElementById('eye-closed-icon');
+
+            if (togglePassBtn && passInput) {
+                togglePassBtn.addEventListener('click', () => {
+                    if (passInput.type === 'password') {
+                        passInput.type = 'text';
+                        eyeOpen.classList.add('hidden');
+                        eyeClosed.classList.remove('hidden');
+                    } else {
+                        passInput.type = 'password';
+                        eyeOpen.classList.remove('hidden');
+                        eyeClosed.classList.add('hidden');
+                    }
+                });
+            }
+
+            // Telemetry Accordion Toggle
+            const telHeader = document.getElementById('telemetry-header-btn');
+            const telBody = document.getElementById('telemetry-body');
+            const telChevron = document.getElementById('telemetry-chevron');
+            
+            if (telHeader && telBody) {
+                telHeader.addEventListener('click', () => {
+                    telBody.classList.toggle('hidden');
+                    if (telBody.classList.contains('hidden')) {
+                        telChevron.classList.add('-rotate-90');
+                        telHeader.classList.remove('mb-4');
+                    } else {
+                        telChevron.classList.remove('-rotate-90');
+                        telHeader.classList.add('mb-4');
+                    }
+                });
+            }
+        });
+    </script>
+
+    <!-- REQUIRE DEPENDENCIES -->
+    <!-- You MUST copy `config.js` and `admin.js` into a `js/` folder in your new repo -->
+    <script src="js/config.js"></script>
+    <script src="js/admin.js"></script>
+
+</body>
+</html>
