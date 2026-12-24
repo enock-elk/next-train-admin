@@ -1,0 +1,52 @@
+{
+  "branch": "map-gold",
+  "frozenAt": "570d703c244fc1a3bfc9ebe6e7aa7f799415649c",
+  "version": "V9_09.20.11",
+  "note": "Gold snapshot: the map page checks the pinned Leaflet script and stylesheet before they run. Rail geometry, station pins, the lines list, the map timetable fallback, and advert handling are unchanged. Fast-forward map-gold after this lands on main. Never force-push map-gold.",
+  "files": {
+    "public/tracks/rail-tracks-EC.geojson": {
+      "md5": "43409bfd05405205e596f0d03345ab18",
+      "sha256": "ba0ae80e8c6955ae99288ac5c06e85ea3075383f13f813f40375b78395812108"
+    },
+    "public/tracks/rail-tracks-GP.geojson": {
+      "md5": "0a968fa6640c6aeccda356fe89449c77",
+      "sha256": "46e1fefe08f4505cb95c8323f912a89f7796b023c6ca84cfe82af1b1b1ded6df"
+    },
+    "public/tracks/rail-tracks-KZN.geojson": {
+      "md5": "9131d503e65e5c37d330b644c24306db",
+      "sha256": "9eab0adf3ccfa3fbc6fee1d44423f216cfa1635783132b8293492db0bdbed9e9"
+    },
+    "public/tracks/rail-tracks-WC.geojson": {
+      "md5": "2397b16ece1046232fac56e1e5640c9e",
+      "sha256": "4baba3b7d507f1c3069f26126ddcd931fd94a5425edfb84ce42985a78741ba99"
+    },
+    "public/js/map-app.js": {
+      "md5": "def793e049be2c5afa5de9c3ae749b61",
+      "sha256": "5872e40b6268aff2fd2c25838323352cfcde4436cce26a777a3e0dc1382bffdc"
+    },
+    "src/pages/map.astro": {
+      "md5": "c6ba39b7d47f51cdd57d01b8ee6b27e5",
+      "sha256": "1505ede18c0b7dc1449b06832c560588dc921796027013fc37cb9be42b8ad396"
+    },
+    "src/components/MapView.astro": {
+      "md5": "bff57f1357f3de3171db2805a8937de1",
+      "sha256": "754c2e829d10fe7c6b5cc53a9e2692f38dd1a9822c37b0c543d063f39231b459"
+    },
+    "src/lib/rail-tracks.js": {
+      "md5": "4d01be4e4e6347559351a8d039770d3d",
+      "sha256": "e7385a8e07415f0862e983a5ffca225fc23e68c22f550ee13bc84ffdb52cf3dc"
+    },
+    "src/lib/map-tab.js": {
+      "md5": "b02721ed0eb0b18d80ca65e5ae3b3c74",
+      "sha256": "a8716672ca9ae96b4dbb436638b04f963f65014e58a965c80873cc9c5d6a9b3c"
+    },
+    "src/lib/clever-ads.js": {
+      "md5": "c048ebcc86be6be60709d1a56b899393",
+      "sha256": "472705aaae32d26276d9f3800e97573e15b672ed9af160e588e0f2223f3bd340"
+    },
+    "src/lib/clever-ad-lifecycle.js": {
+      "md5": "cb7881c006e3b658e05c7fde77cfa6c6",
+      "sha256": "14890961847749dd2a20899d35043cc3effff41df4d503369b0da03902c9aedb"
+    }
+  }
+}
